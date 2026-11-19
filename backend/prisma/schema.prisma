@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  CASHIER
+}
+
+enum OrderType {
+  DINE_IN
+  TAKE_AWAY
+}
+
+enum OrderStatus {
+  ON_PROCESS
+  DONE
+  CANCELLED
+}
+
+enum PaymentMethod {
+  QRIS
+  CASH
+  DEBIT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  username  String   @unique
+  email     String   @unique
+  password  String
+  role      Role     @default(CASHIER)
+  isActive  Boolean  @default(true)
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  menus     Menu[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("categories")
+}
+
+model Menu {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  price       Int
+  imageUrl    String?
+  isAvailable Boolean     @default(true)
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("menus")
+}
+
+model Order {
+  id            String        @id @default(uuid())
+  orderNumber   String        @unique
+  orderType     OrderType     @default(DINE_IN)
+  tableNumber   String?
+  customerName  String?
+  status        OrderStatus   @default(ON_PROCESS)
+  subtotal      Int
+  serviceChargeAmount Int   @default(0)
+  taxRate       Float         @default(10)
+  taxAmount     Int
+  totalAmount   Int
+  paymentMethod PaymentMethod @default(CASH)
+  paymentStatus PaymentStatus @default(PENDING)
+  cashReceived  Int?
+  changeAmount  Int?
+  cashierId     String
+  cashier       User          @relation(fields: [cashierId], references: [id])
+  items         OrderItem[]
+  transaction   Transaction?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuId    String
+  menu      Menu     @relation(fields: [menuId], references: [id])
+  quantity  Int
+  unitPrice Int
+  subtotal  Int
+  notes     String?
+  createdAt DateTime @default(now())
+
+  @@map("order_items")
+}
+
+model Transaction {
+  id                    String        @id @default(uuid())
+  transactionCode       String        @unique
+  orderId               String        @unique
+  order                 Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  paymentMethod         PaymentMethod
+  amountPaid            Int
+  cashReceived          Int?
+  changeAmount          Int?
+  status                PaymentStatus @default(PENDING)
+  midtransOrderId       String?       @unique
+  midtransTransactionId String?
+  snapToken             String?
+  paidAt                DateTime?
+  refundedAt            DateTime?
+  refundReason          String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@map("transactions")
+}
+
+model CafeSetting {
+  id                String   @id @default("default")
+  cafeName          String   @default("Kopiria")
+  phone             String   @default("0812-3456-7890")
+  address           String   @default("Jl. Merdeka No. 12, Bandung, Jawa Barat")
+  receiptFooter     String   @default("Terima kasih atas kunjungan Anda!\nSelamat menikmati hari.")
+  currency          String   @default("IDR")
+  logoUrl           String?
+  taxEnabled        Boolean  @default(true)
+  taxPercentage     Float    @default(10)
+  serviceCharge     Float    @default(0)
+  paperWidth        String   @default("58mm")
+  autoPrintReceipt  Boolean  @default(true)
+  printerName       String   @default("Thermal POS-58")
+  qrisEnabled       Boolean  @default(true)
+  cashEnabled       Boolean  @default(true)
+  debitEnabled      Boolean  @default(true)
+  cashDrawerBalance Int      @default(1950000)
+  updatedAt         DateTime @updatedAt
+
+  @@map("cafe_settings")
+}

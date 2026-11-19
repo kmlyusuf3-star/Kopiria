@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: "Playfair Display", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+    /* Palet Warna Utama Kopiria */
+    --kopiria-espresso: #24160F;
+    --kopiria-cream: #FAF4EB;
+    --kopiria-card-cream: #F3E9DC;
+    --kopiria-orange: #C85A17;
+    --kopiria-orange-hover: #B04C10;
+    --kopiria-brown: #5C341E;
+    --kopiria-border: #E5D7C6;
+    --kopiria-muted: #7C6A5E;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--kopiria-cream);
+    color: var(--kopiria-espresso);
+  }
+
+  h1, .font-heading {
+    font-family: var(--font-serif);
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  @page thermal {
+    size: 58mm auto;
+    margin: 0;
+  }
+
+  @page thermal80 {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  body.print-receipt {
+    page: thermal;
+  }
+
+  body.print-receipt-wide {
+    page: thermal80;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body.print-receipt * {
+    visibility: hidden !important;
+  }
+
+  body.print-receipt #thermal-receipt-area,
+  body.print-receipt #thermal-receipt-area * {
+    visibility: visible !important;
+  }
+
+  body.print-receipt #thermal-receipt-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 58mm;
+    padding: 3mm 2mm;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: "Courier New", Courier, monospace !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  body.print-receipt-wide #thermal-receipt-area {
+    width: 80mm;
+  }
+
+  body.print-report * {
+    visibility: hidden !important;
+  }
+
+  body.print-report #report-print-area,
+  body.print-report #report-print-area * {
+    visibility: visible !important;
+  }
+
+  body.print-report #report-print-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body.print-report #report-print-area > * {
+    break-inside: avoid;
+  }
+}

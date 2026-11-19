@@ -1,0 +1,2 @@
+ALTER TABLE "orders"
+ADD COLUMN "serviceChargeAmount" INTEGER NOT NULL DEFAULT 0;

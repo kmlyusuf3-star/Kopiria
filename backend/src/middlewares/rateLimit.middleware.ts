@@ -1,0 +1,11 @@
+import rateLimit from "express-rate-limit";
+
+export const authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 menit
+  max: 30,
+  message: {
+    success: false,
+    message: "Terlalu banyak percobaan login. Coba lagi dalam 15 menit.",
+    errors: null,
+  },
+});
