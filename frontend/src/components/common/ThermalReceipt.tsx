@@ -1,25 +1,23 @@
 import { OrderResponse } from "@/types/order.types";
 import { formatRupiah } from "@/lib/formatCurrency";
 import { useOrder } from "@/hooks/useOrder";
+import type { CafeSettings } from "@/types/app.types";
 
 interface ThermalReceiptProps {
   order: OrderResponse | null;
 }
 
-export function ThermalReceipt({ order }: ThermalReceiptProps) {
-  const { cafeSettings } = useOrder();
-  if (!order) return null;
-
-  const formattedDate = new Date(order.createdAt).toLocaleString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
+function ReceiptCopy({
+  order,
+  cafeSettings,
+  formattedDate,
+}: {
+  order: OrderResponse;
+  cafeSettings: CafeSettings | null;
+  formattedDate: string;
+}) {
   return (
-    <div id="thermal-receipt-area" className="hidden print:block text-black bg-white">
+    <div className="thermal-receipt-copy">
       <div className="text-center border-b border-dashed border-black pb-2 mb-2">
         <p className="font-bold text-sm tracking-wider uppercase">{cafeSettings?.cafeName || "KOPIRIA"}</p>
         {cafeSettings?.address && <p className="text-[10px]">{cafeSettings.address}</p>}
@@ -57,14 +55,10 @@ export function ThermalReceipt({ order }: ThermalReceiptProps) {
         {order.items.map((item) => (
           <div key={item.id}>
             <div className="flex justify-between font-semibold">
-              <span>
-                {item.quantity}x {item.menu.name}
-              </span>
+              <span>{item.quantity}x {item.menu.name}</span>
               <span>{formatRupiah(item.subtotal)}</span>
             </div>
-            {item.notes && (
-              <p className="text-[9px] pl-2 italic">* {item.notes}</p>
-            )}
+            {item.notes && <p className="text-[9px] pl-2 italic">* {item.notes}</p>}
           </div>
         ))}
       </div>
@@ -108,6 +102,26 @@ export function ThermalReceipt({ order }: ThermalReceiptProps) {
       <div className="text-center text-[10px] pt-1 space-y-0.5">
         <p>{cafeSettings?.receiptFooter ?? "Terima kasih atas kunjungan Anda!"}</p>
       </div>
+    </div>
+  );
+}
+
+export function ThermalReceipt({ order }: ThermalReceiptProps) {
+  const { cafeSettings } = useOrder();
+  if (!order) return null;
+
+  const formattedDate = new Date(order.createdAt).toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return (
+    <div id="thermal-receipt-area" className="hidden print:block text-black bg-white">
+      <ReceiptCopy order={order} cafeSettings={cafeSettings} formattedDate={formattedDate} />
+      <ReceiptCopy order={order} cafeSettings={cafeSettings} formattedDate={formattedDate} />
     </div>
   );
 }

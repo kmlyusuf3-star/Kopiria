@@ -50,10 +50,19 @@ Akun demo dibuat oleh seed:
 
 ## Struktur ringkas
 
-- `frontend/src/pages`: halaman aplikasi; laporan dan pengaturan masing-masing ada dalam satu file.
-- `frontend/src/contexts`: state login dan pesanan.
-- `frontend/src/services`: akses REST API.
-- `backend/src/modules`: fitur API; dashboard, laporan, dan pengaturan masing-masing satu file.
-- `backend/prisma`: skema, migrasi, dan data awal database.
+```text
+Kopiria/
+├── backend/
+│   ├── prisma/       # Skema, migrasi, dan data awal
+│   └── src/          # API Express, dikelompokkan berdasarkan fungsi
+├── docs/
+│   ├── design/       # Gambar dan file sumber desain UI
+│   └── reference/    # Dokumen referensi project
+└── frontend/
+    ├── public/       # Aset statis
+    └── src/          # Halaman, komponen, state, dan akses API
+```
+
+Frontend dan backend memiliki dependensi serta perintah jalankan masing-masing.
 
 API tersedia di `/api`; pemeriksaan server dan database ada di `/api/health`.
